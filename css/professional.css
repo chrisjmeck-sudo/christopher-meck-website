@@ -1,0 +1,39 @@
+body { color: #20262d; background: #fafaf9; font: 1rem/1.65 system-ui, sans-serif; }
+header.masthead { margin-bottom: 0; background-image: url("../assets/mountain.webp"); background-position: center 52%; }
+header.masthead::before { background-color: #111; opacity: .57; }
+header.masthead .site-heading h1 { font-size: clamp(2.6rem, 7vw, 5rem); }
+header.masthead .site-heading .subheading { margin: .6rem 0 0; font-size: clamp(1rem, 3vw, 1.4rem); }
+.resume { max-width: 52rem; padding: 3rem 1.4rem; }
+.resume section { margin-top: 2rem; padding-top: 1.4rem; border-top: 1px solid #d5dbe0; }
+.resume h3 { font-size: 1.5rem; margin-bottom: .8rem; }
+.resume h4 { font-size: 1.08rem; margin: 0; }
+.resume article + article { margin-top: 1.45rem; }
+.resume p, .resume ul { margin: .3rem 0 0; }
+.resume .details { color: #505c65; font-size: .92rem; }
+
+.homepage-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .75rem;
+  margin-top: 1.5rem;
+}
+.homepage-links a {
+  border: 1px solid white;
+  border-radius: .35rem;
+  padding: .55rem .9rem;
+  background: #20262d;
+  color: white;
+  font-size: .95rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+.homepage-links a:hover,
+.homepage-links a:focus-visible {
+  background: white;
+  color: #20262d;
+}
+.homepage-links a:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}

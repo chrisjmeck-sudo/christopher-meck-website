@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BYU Football Pick ’Em</title>
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; color: #102846; background: #eaf1fa; font: 1rem/1.5 system-ui, sans-serif; }
+    .stadium {
+      padding: 1.4rem 1rem 4.5rem;
+      color: white;
+      background: linear-gradient(#091c3ae8, #0a2140d9), url("assets/stadium.webp") center 58% / cover;
+    }
+    .stadium-content, main { width: min(44rem, calc(100% - 2rem)); margin-inline: auto; }
+    .stadium-content { width: min(44rem, 100%); }
+    .stadium a { color: white; text-underline-offset: .2em; }
+    h1 { font-size: clamp(2.3rem, 7vw, 4.4rem); line-height: 1.04; margin: 1.5rem 0 .65rem; }
+    h2 { font-size: clamp(1.35rem, 4vw, 1.85rem); line-height: 1.2; margin: 0 0 1rem; }
+    .stadium p { margin: 0; max-width: 36rem; color: #eef5ff; }
+    main { margin-top: -2.7rem; padding-bottom: 3rem; }
+    .card { background: white; border-radius: .85rem; padding: clamp(1rem, 4vw, 2rem); box-shadow: 0 12px 35px #152f5420; }
+    .status, .actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+    .status { color: #355375; font-weight: 700; }
+    .status span:last-child { color: #12447d; }
+    .rounds { display: grid; grid-template-columns: repeat(7, 1fr); gap: .4rem; margin: .75rem 0 1.3rem; padding: 0; list-style: none; }
+    .rounds li { border-radius: 99px; text-align: center; background: #e8eef6; color: #314e6d; font-weight: 700; }
+    .rounds .done { background: #d2e5ff; color: #103969; }
+    .rounds [aria-current] { background: #12447d; color: white; }
+    label { font-weight: 700; }
+    #guess-label { display: block; margin-bottom: .35rem; }
+    input, button { font: inherit; }
+    input[type="number"], button { border-radius: .35rem; padding: .6rem .8rem; }
+    input[type="number"] { width: 7rem; border: 1px solid #5d7695; }
+    button { color: white; background: #12447d; border: 1px solid #12447d; cursor: pointer; font-weight: 700; }
+    button:hover { background: #0b305d; }
+    :focus-visible { outline: 3px solid #2775c9; outline-offset: 3px; }
+    .gamble { margin: 1rem 0; padding: .75rem; background: #edf4ff; border-radius: .45rem; }
+    .gamble p { margin: .2rem 0 0; font-size: .95rem; }
+    .scoreboard { padding: 1rem; color: white; background: #0b2446; border-radius: .5rem; }
+    .scoreboard dl { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin: 0; text-align: center; }
+    .scoreboard dt { font-weight: 750; }
+    .scoreboard dd { margin: 0; font: 750 clamp(2.4rem, 8vw, 4rem)/1.15 ui-monospace, monospace; color: #c5e1ff; }
+    .reveal { animation: score-reveal 300ms ease-out; }
+    @keyframes score-reveal {
+      from { opacity: 0; transform: perspective(40rem) rotateX(-18deg); }
+      to { opacity: 1; transform: perspective(40rem) rotateX(0); }
+    }
+    @media (prefers-reduced-motion: reduce) { .reveal { animation: none; } }
+    #feedback { margin-bottom: .25rem; font-weight: 750; }
+    #highlight { margin: .25rem 0 1rem; }
+    #recap { padding-left: 1.25rem; }
+    #recap li { padding: .4rem .5rem; }
+    #recap .best { background: #e7f1ff; border-radius: .35rem; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header class="stadium">
+    <div class="stadium-content">
+      <a href="byu-football.html">← Back to BYU Football</a>
+      <h1>BYU Football Pick ’Em</h1>
+      <p>Guess BYU’s winning margin in seven games at LaVell Edwards Stadium. Earn 10 points for an exact pick and lose one point for each point off, down to zero.</p>
+    </div>
+  </header>
+  <main>
+    <noscript><p>Enable JavaScript to play.</p></noscript>
+    <section class="card" aria-labelledby="matchup" id="game" hidden>
+      <div class="status"><span id="round"></span><span id="score"></span></div>
+      <ol class="rounds" id="rounds" aria-label="Round progress"></ol>
+      <h2 id="matchup" tabindex="-1"></h2>
+      <form id="guess-form">
+        <label for="guess" id="guess-label">BYU’s winning margin</label>
+        <input id="guess" type="number" min="1" max="100" step="1" required inputmode="numeric">
+        <div id="gamble-options" class="gamble">
+          <label><input id="go-for-it" type="checkbox" aria-describedby="gamble-rules"> Go for It</label>
+          <p id="gamble-rules">Once per game, bet on your pick. Within 3 points earns +5. A miss costs 5 points from this round, down to zero.</p>
+        </div>
+        <p id="gamble-used" hidden>Go for It has been used.</p>
+        <button type="submit">Lock in guess</button>
+      </form>
+      <div class="reveal" id="reveal" hidden>
+        <div class="scoreboard" aria-label="Final game score">
+          <dl>
+            <div><dt>BYU</dt><dd id="byu-points"></dd></div>
+            <div><dt id="opponent-name"></dt><dd id="opponent-points"></dd></div>
+          </dl>
+        </div>
+        <p id="feedback" tabindex="-1"></p>
+        <p id="highlight"></p>
+        <button type="button" id="next">Next game</button>
+      </div>
+      <div id="results" hidden>
+        <p id="summary"></p>
+        <ol id="recap"></ol>
+        <button type="button" id="restart">Play again</button>
+      </div>
+    </section>
+  </main>
+  <script>
+    const games = [
+      { name: 'Notre Dame', year: 2026, byu: 28, opponent: 24, highlight: 'BYU sealed the win with a defensive stop on the final play.' },
+      { name: 'Miami', year: 1990, byu: 28, opponent: 21, highlight: 'Ty Detmer threw for 406 yards and three touchdowns against No. 1 Miami.' },
+      { name: 'Utah', year: 2021, byu: 26, opponent: 17, highlight: 'BYU snapped a nine-game losing streak in the rivalry.' },
+      { name: 'Texas', year: 2013, byu: 40, opponent: 21, highlight: 'Taysom Hill rushed for 259 yards and three touchdowns.' },
+      { name: 'Baylor', year: 2022, byu: 26, opponent: 20, highlight: 'BYU beat the defending Big 12 champion in double overtime.' },
+      { name: 'Utah', year: 2009, byu: 26, opponent: 23, highlight: 'Andrew George caught the game-winning touchdown in overtime.' },
+      { name: 'Kansas State', year: 2024, byu: 38, opponent: 9, highlight: 'Parker Kingston returned a punt 90 yards for a touchdown.' }
+    ];
+    const byId = id => document.getElementById(id);
+    const form = byId('guess-form');
+    const matchup = byId('matchup');
+    const reveal = byId('reveal');
+    const feedback = byId('feedback');
+    const next = byId('next');
+    const results = byId('results');
+    const recap = byId('recap');
+    const picks = [];
+    const markers = games.map((game, index) => {
+      const marker = document.createElement('li');
+      marker.textContent = index + 1;
+      byId('rounds').append(marker);
+      return marker;
+    });
+    const maxScore = games.length * 10 + 5;
+    let score = 0;
+    let gambleUsed = false;
+
+    function updateProgress() {
+      markers.forEach((marker, index) => {
+        const complete = index < picks.length;
+        marker.classList.toggle('done', complete);
+        marker.setAttribute('aria-label', 'Round ' + (index + 1) + (complete ? ', complete' : ''));
+        if (index === picks.length) marker.setAttribute('aria-current', 'step');
+        else marker.removeAttribute('aria-current');
+      });
+      byId('score').textContent = 'Score ' + score + ' / ' + maxScore;
+    }
+
+    function showRound() {
+      const game = games[picks.length];
+      byId('round').textContent = 'Round ' + (picks.length + 1) + ' of ' + games.length;
+      matchup.textContent = 'BYU vs. ' + game.name + ' (' + game.year + ')';
+      form.reset();
+      byId('gamble-options').hidden = gambleUsed;
+      byId('gamble-used').hidden = !gambleUsed;
+      form.hidden = false;
+      reveal.hidden = true;
+      results.hidden = true;
+      updateProgress();
+    }
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (form.hidden || !form.checkValidity()) return;
+
+      const game = games[picks.length];
+      const guess = byId('guess').valueAsNumber;
+      const margin = game.byu - game.opponent;
+      const distance = Math.abs(guess - margin);
+      const base = Math.max(0, 10 - distance);
+      const useGamble = !gambleUsed && byId('go-for-it').checked;
+      const adjustment = useGamble ? (distance <= 3 ? 5 : -5) : 0;
+      const points = Math.max(0, base + adjustment);
+      gambleUsed ||= useGamble;
+      score += points;
+      picks.push({ game, guess, margin, distance, points });
+
+      byId('byu-points').textContent = game.byu;
+      byId('opponent-name').textContent = game.name;
+      byId('opponent-points').textContent = game.opponent;
+      const accuracy = distance === 0 ? 'Exact pick!' : distance + (distance === 1 ? ' point off.' : ' points off.');
+      const outcome = useGamble ? (adjustment > 0 ? ' Go for It bonus +5.' : ' Go for It penalty −' + (base - points) + '.') : '';
+      feedback.textContent = 'BYU won by ' + margin + '. You guessed ' + guess + '. ' + accuracy + outcome + ' +' + points + ' this round.';
+      byId('highlight').textContent = game.highlight;
+      next.textContent = picks.length === games.length ? 'See results' : 'Next game';
+      form.hidden = true;
+      reveal.hidden = false;
+      updateProgress();
+      feedback.focus();
+    });
+
+    next.addEventListener('click', () => {
+      if (reveal.hidden) return;
+      if (picks.length < games.length) {
+        showRound();
+      } else {
+        const exact = picks.filter(pick => pick.distance === 0).length;
+        const closest = Math.min(...picks.map(pick => pick.distance));
+        byId('round').textContent = 'Game complete';
+        matchup.textContent = 'Final score · ' + score + ' / ' + maxScore;
+        byId('summary').textContent = 'Exact picks: ' + exact + ' of ' + games.length + '. Your closest picks are highlighted below.';
+        for (const { game, guess, margin, distance, points } of picks) {
+          const row = document.createElement('li');
+          const best = distance === closest;
+          row.classList.toggle('best', best);
+          row.textContent = game.name + ' (' + game.year + ') · BYU won ' + game.byu + '–' + game.opponent +
+            ' · Margin ' + margin + ' · Your pick ' + guess + ' · +' + points + (best ? ' · Best pick' : '');
+          recap.append(row);
+        }
+        reveal.hidden = true;
+        results.hidden = false;
+      }
+      matchup.focus();
+    });
+
+    byId('restart').addEventListener('click', () => {
+      picks.length = 0;
+      score = 0;
+      gambleUsed = false;
+      recap.replaceChildren();
+      showRound();
+      matchup.focus();
+    });
+
+    byId('game').hidden = false;
+    showRound();
+  </script>
+</body>
+</html>
